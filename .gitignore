@@ -1,0 +1,8 @@
+# classes compiladas
+out/
+
+# dados gerados pelo programa ao rodar
+*.dat
+reservas.txt
+quartos.txt
+funcionarios.txt

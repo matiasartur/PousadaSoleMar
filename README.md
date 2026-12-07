@@ -2,7 +2,12 @@
 
 Projeto de conclusão da disciplina **Linguagem de Programação II (LPII)**.
 
-Aplicação de console desenvolvida em Java e baseada nos princípios da **Programação Orientada a Objetos (POO)**. O sistema auxilia uma pousada no gerenciamento de quartos, reservas e funcionários, com áreas separadas para **funcionários** (acesso com login e senha) e **clientes**.
+Aplicação desenvolvida em Java e baseada nos princípios da **Programação Orientada a Objetos (POO)**. O sistema auxilia uma pousada no gerenciamento de quartos, reservas e funcionários, com áreas separadas para **funcionários** (acesso com login e senha) e **clientes**.
+
+O sistema pode ser usado de duas formas, com as mesmas regras e os mesmos dados:
+
+- **Console**: menus no terminal (`principal.Main`).
+- **Site**: páginas no navegador servidas por um servidor web em Java (`web.ServidorWeb`). Veja [Versão web](#versão-web).
 
 Os dados são armazenados em arquivo e recuperados automaticamente quando o programa é iniciado novamente.
 
@@ -27,6 +32,7 @@ O sistema já vem com o funcionário padrão **ADMIN**, senha **123**.
 | 3 | **Consultar quarto** | Apresenta os dados de um quarto específico e todas as suas reservas, com o valor de cada uma. |
 | 4 | **Cadastrar funcionário** | Cadastra um novo funcionário com login e senha, que passam a dar acesso ao menu do funcionário. |
 | 5 | **Excluir funcionário** | Remove um funcionário após confirmação. |
+| 6 | **Alterar minha senha** | Troca a senha do funcionário logado. Pede a senha atual e a nova duas vezes. |
 | 9 | **Voltar** | Retorna à escolha entre funcionário e cliente. |
 | 0 | **Sair** | Encerra o programa. |
 
@@ -43,6 +49,17 @@ O sistema já vem com o funcionário padrão **ADMIN**, senha **123**.
 ## Regras de negócio
 
 ### Quartos e reservas
+
+- A pousada sempre tem 6 quartos padrão. Eles são criados ao carregar os dados, se ainda não existirem, tanto no console quanto no site. Os quartos que já existirem com esses números não são alterados.
+
+  | Quarto | Tipo | Capacidade | Jacuzzi | Diária |
+  |:---:|---|:---:|:---:|---:|
+  | 101 | Comum | 2 | – | R$ 180,00 |
+  | 102 | Comum | 3 | – | R$ 220,00 |
+  | 103 | Comum | 4 | – | R$ 260,00 |
+  | 201 | Luxo | 2 | 2 pessoas | R$ 420,00 |
+  | 202 | Luxo | 4 | 4 pessoas | R$ 580,00 |
+  | 203 | Luxo | 6 | 4 pessoas | R$ 750,00 |
 
 - O número de cada quarto deve ser único, mesmo entre quartos comuns e de luxo.
 - A data de entrada não pode ser anterior à data atual.
@@ -88,10 +105,20 @@ PousadaSoleMar/
 │   ├── Reserva.java               # Reserva, valor a pagar e taxa de cancelamento
 │   ├── Funcionario.java           # Funcionário (login e senha)
 │   ├── Equipe.java                # Lista de funcionários, login, cadastro e exclusão
-│   └── Leitura.java               # Leitura e validação de entradas
+│   ├── Validacao.java             # Regras de validação (CPF, datas, números, valores)
+│   └── Leitura.java               # Leitura do teclado, usando a Validacao
 │
 ├── arquivo/
 │   └── Arquivo.java               # Persistência dos dados
+│
+├── web/
+│   ├── ServidorWeb.java           # Servidor HTTP: entrega o site e responde à API em JSON
+│   └── Json.java                  # Conversão de mapas e listas para JSON
+│
+├── frontend/
+│   ├── index.html                 # Páginas do site (cliente e funcionário)
+│   ├── style.css                  # Visual do site
+│   └── app.js                     # Lógica do site (chama a API do servidor)
 │
 ├── diagrama_de_classes.png        # Diagrama de classes
 └── README.md
@@ -109,18 +136,61 @@ PousadaSoleMar/
 Na pasta raiz do projeto, execute o comando:
 
 ```bash
-javac -encoding UTF-8 -d out funcoes/*.java arquivo/*.java principal/*.java
+javac -encoding UTF-8 -d out funcoes/*.java arquivo/*.java principal/*.java web/*.java
 ```
 
 ### Execução
 
-Após a compilação, execute:
+Após a compilação, execute a versão de console:
 
 ```bash
 java -cp out principal.Main
 ```
 
 **Visual Studio Code:** também é possível abrir a pasta do projeto e executar o arquivo `Main.java` utilizando o botão **Run**.
+
+## Versão web
+
+O site oferece as mesmas funções do console, no navegador:
+
+- **Quartos e reservas** (cliente): cartões com os quartos, preço e datas ocupadas; formulário de reserva que mostra o valor antes da confirmação e exibe o código da reserva no final.
+- **Cancelar reserva** (cliente): pede o código e o CPF, mostra a taxa de cancelamento (se houver) e pede confirmação.
+- **Funcionários** (com login): lista de quartos com todas as reservas (código, CPF, datas e valor) e filtro; cadastro de quartos comuns e de luxo; cadastro e exclusão de funcionários; troca da própria senha, com medidor de força.
+
+### Executando o site
+
+Depois de compilar (comando acima), execute **a partir da pasta do projeto**:
+
+```bash
+java -cp out web.ServidorWeb
+```
+
+E abra **http://localhost:8080** no navegador. Para usar outra porta: `java -cp out web.ServidorWeb 9000`. Para encerrar, pressione `Ctrl+C` no terminal.
+
+O servidor só aceita conexões do próprio computador (`localhost`). Ele usa apenas o `HttpServer` que já vem no JDK, sem bibliotecas externas.
+
+> Não execute o console e o site ao mesmo tempo: cada um carrega os dados ao iniciar e grava por cima do outro.
+
+### Como funciona
+
+As regras de negócio ficam nas classes `Hotel`, `Equipe` e `Validacao`, em métodos que não leem o teclado nem escrevem na tela: recebem os dados e lançam `IllegalArgumentException` quando algo não é permitido. O menu de console e o servidor web chamam esses mesmos métodos, então as duas interfaces seguem exatamente as mesmas regras e gravam nos mesmos arquivos.
+
+O navegador conversa com o servidor por esta API (respostas em JSON; erros vêm como `{"erro": "mensagem"}`):
+
+| Método e endereço | Login | Descrição |
+|---|:---:|---|
+| `GET /api/quartos` | | Quartos e períodos ocupados, sem códigos nem CPFs. |
+| `POST /api/reservas/simular` | | Confere a reserva e devolve o valor, sem gravar. |
+| `POST /api/reservas` | | Faz a reserva e devolve o código. |
+| `POST /api/cancelamentos/simular` | | Confere código e CPF e devolve a taxa, sem cancelar. |
+| `POST /api/cancelamentos` | | Cancela a reserva. |
+| `POST /api/login` / `POST /api/logout` | | Entra e sai da área do funcionário. |
+| `GET /api/admin/quartos` | ✔ | Quartos com todas as reservas (código, CPF, valor). |
+| `POST /api/admin/quartos` | ✔ | Cadastra um quarto comum ou de luxo. |
+| `GET /api/admin/funcionarios` | ✔ | Lista os funcionários. |
+| `POST /api/admin/funcionarios` | ✔ | Cadastra um funcionário. |
+| `POST /api/admin/funcionarios/excluir` | ✔ | Exclui um funcionário (nunca o ADMIN nem o próprio usuário). |
+| `POST /api/admin/senha` | ✔ | Troca a senha do funcionário logado (pede a senha atual) e encerra as outras sessões dele. |
 
 ## Armazenamento de dados
 
