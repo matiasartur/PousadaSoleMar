@@ -52,6 +52,7 @@ public class ServidorWeb {
         ARQUIVOS_DO_SITE.put("/index.html", "text/html; charset=utf-8");
         ARQUIVOS_DO_SITE.put("/style.css", "text/css; charset=utf-8");
         ARQUIVOS_DO_SITE.put("/app.js", "text/javascript; charset=utf-8");
+        ARQUIVOS_DO_SITE.put("/demo.js", "text/javascript; charset=utf-8");
     }
 
     private final Hotel hotel;

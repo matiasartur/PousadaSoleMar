@@ -136,26 +136,39 @@ function moverIndicador(indicador, botao) {
 
 let sessao = JSON.parse(sessionStorage.getItem("sessao") || "null");
 
+/**
+ * modo demonstração: null = ainda não sabemos, true = sem servidor Java
+ * (os dados ficam no navegador, pelo demo.js), false = servidor Java encontrado.
+ * No GitHub Pages nem tentamos o servidor.
+ */
+let modoDemo = location.hostname.endsWith("github.io") || location.protocol === "file:" ? true : null;
+
 async function api(metodo, caminho, dados) {
+    if (modoDemo) return apiDemo(metodo, caminho, dados);
+
     const opcoes = { method: metodo, headers: {} };
 
     if (dados) opcoes.body = new URLSearchParams(dados);
     if (sessao) opcoes.headers.Authorization = "Bearer " + sessao.token;
 
-    const semServidor = "Servidor Java não encontrado. Rode \"java -cp out web.ServidorWeb\" " +
-        "na pasta do projeto e abra http://localhost:8080 (o Live Server não executa o Java).";
-
     let resposta;
     try {
         resposta = await fetch(caminho, opcoes);
     } catch {
-        throw new Error(semServidor);
+        // na primeira tentativa, sem servidor = modo demonstração
+        if (modoDemo === null) return ativarDemo(metodo, caminho, dados);
+        throw new Error("O servidor não respondeu. Ele ainda está rodando?");
     }
 
     // o servidor Java sempre responde JSON; outra coisa quer dizer que a página
-    // foi aberta por outro servidor (ex.: Live Server) ou direto do arquivo
+    // foi aberta por outro servidor (ex.: Live Server, GitHub Pages)
     const tipo = resposta.headers.get("Content-Type") || "";
-    if (!tipo.includes("application/json")) throw new Error(semServidor);
+    if (!tipo.includes("application/json")) {
+        resposta.body?.cancel().catch(() => {});
+        if (modoDemo === null) return ativarDemo(metodo, caminho, dados);
+        throw new Error("Resposta inesperada do servidor.");
+    }
+    modoDemo = false;
 
     const corpo = await resposta.json().catch(() => ({}));
 
@@ -165,6 +178,43 @@ async function api(metodo, caminho, dados) {
     if (!resposta.ok) throw new Error(corpo.erro || "Erro inesperado.");
     return corpo;
 }
+
+function ativarDemo(metodo, caminho, dados) {
+    modoDemo = true;
+    // uma sessão do servidor Java não vale no modo demonstração
+    if (sessao) encerrarSessao();
+    mostrarFaixaDemo();
+    return apiDemo(metodo, caminho, dados);
+}
+
+// mesmas respostas do servidor Java, calculadas no navegador (demo.js)
+async function apiDemo(metodo, caminho, dados) {
+    try {
+        return structuredClone(DemoApi.requisitar(metodo, caminho, dados || {}, sessao ? sessao.token : ""));
+    } catch (erro) {
+        if (erro.status === 401 && sessao && caminho.startsWith("/api/admin")) encerrarSessao();
+        throw new Error(erro.message || "Erro inesperado.");
+    }
+}
+
+function mostrarFaixaDemo() {
+    const faixa = $("#faixa-demo");
+    if (!faixa.hidden) return;
+    faixa.hidden = false;
+    animar(faixa, "entrar");
+}
+
+$("#restaurar-demo").addEventListener("click", () => {
+    if (!confirm("Apagar as reservas, quartos e funcionários criados nesta demonstração?")) return;
+    DemoApi.restaurar();
+    if (sessao) encerrarSessao();
+    quartosCliente = [];
+    quartosAdm = [];
+    avisar("Dados da demonstração restaurados.");
+    irPara("quartos");
+});
+
+if (modoDemo) mostrarFaixaDemo();
 
 // mostra o carregando no botão enquanto espera, e o erro se houver
 async function enviando(botao, container, acao) {

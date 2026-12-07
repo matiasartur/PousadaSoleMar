@@ -1078,6 +1078,70 @@ td.mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
 .toast.sumindo { opacity: 0; transform: translateY(10px); }
 
 /* =====================================================================
+   faixa do modo demonstração
+   ===================================================================== */
+
+.faixa-demo {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    padding: 8px 8px 8px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--borda);
+    box-shadow: var(--sombra-alta);
+    font-size: 13px;
+    color: var(--discreto);
+}
+.faixa-demo.entrar { animation: subir-faixa .5s var(--mola) both; }
+@keyframes subir-faixa {
+    from { opacity: 0; transform: translate(-50%, 20px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+}
+.faixa-demo strong { color: var(--oceano); }
+.faixa-demo-selo {
+    flex: none;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: #a24e0c;
+    background: var(--sol-claro);
+}
+.faixa-demo button {
+    flex: none;
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    color: var(--oceano);
+    background: var(--mar-claro);
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .2s;
+}
+.faixa-demo button:hover { background: #cdebe6; }
+
+/* com a faixa na tela, os avisos sobem um pouco */
+body:has(.faixa-demo:not([hidden])) .avisos { bottom: 80px; }
+body:has(.faixa-demo:not([hidden])) .rodape { padding-bottom: 90px; }
+
+@media (max-width: 720px) {
+    .faixa-demo { border-radius: 16px; flex-wrap: wrap; justify-content: center; text-align: center; bottom: 10px; }
+}
+
+/* =====================================================================
    rodapé
    ===================================================================== */
 
