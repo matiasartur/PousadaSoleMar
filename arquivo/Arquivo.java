@@ -90,8 +90,15 @@ public class Arquivo {
     }
 
     // CARREGA O HOTEL DO ARQUIVO. Se o arquivo não existir (primeira vez), cria um
-    // hotel novo
+    // hotel novo. Em qualquer caso, garante que os 6 quartos padrão existam.
     public static Hotel carregarHotel(String nome) {
+
+        Hotel hotel = lerHotel(nome);
+        hotel.garantirQuartosPadrao();
+        return hotel;
+    }
+
+    private static Hotel lerHotel(String nome) {
 
         File arquivo = new File("hotel.dat");
 

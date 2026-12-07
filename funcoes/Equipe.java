@@ -2,12 +2,17 @@ package funcoes;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
  * Guarda a lista de funcionários do hotel. Faz o login na área de
- * funcionários e o cadastro de novos funcionários.
+ * funcionários e o cadastro e a exclusão de funcionários.
  * Sempre começa com o funcionário padrão ADMIN (senha 123).
+ *
+ * Assim como no Hotel, as regras ficam em métodos sem teclado e sem tela
+ * (usados pelo console e pelo site), e os métodos de console só leem os
+ * dados, chamam as regras e mostram o resultado.
  */
 
 public class Equipe implements Serializable {
@@ -22,6 +27,95 @@ public class Equipe implements Serializable {
         this.funcionarios.add(new Funcionario("ADMIN", "123"));
     }
 
+    // ===================================================================
+    // REGRAS (sem teclado e sem tela)
+    // ===================================================================
+
+    // lista dos funcionários, somente leitura
+    public List<Funcionario> getFuncionarios() {
+        return Collections.unmodifiableList(funcionarios);
+    }
+
+    // devolve o funcionário se o login e a senha estiverem certos, ou null
+    public Funcionario autenticar(String login, String senha) {
+        for (Funcionario funcionario : funcionarios) {
+            if (funcionario.autenticar(login, senha)) {
+                return funcionario;
+            }
+        }
+        return null;
+    }
+
+    // cadastra um funcionário, recusando logins vazios ou repetidos
+    public Funcionario adicionarFuncionario(String login, String senha) {
+
+        Funcionario novoFuncionario = new Funcionario(
+                Validacao.textoObrigatorio(login), Validacao.textoObrigatorio(senha));
+
+        if (funcionarios.contains(novoFuncionario)) {
+            throw new IllegalArgumentException("Já existe um funcionário com esse login!");
+        }
+
+        funcionarios.add(novoFuncionario);
+        return novoFuncionario;
+    }
+
+    /**
+     * encontra o funcionário que pode ser excluído. O ADMIN e o próprio
+     * funcionário que está logado não podem ser excluídos, para que sempre
+     * exista alguém capaz de entrar no sistema.
+     */
+    public Funcionario buscarParaExcluir(String login, Funcionario logado) {
+
+        Funcionario encontrado = null;
+
+        for (Funcionario funcionario : funcionarios) {
+            if (funcionario.getLogin().equalsIgnoreCase(login == null ? "" : login.trim())) {
+                encontrado = funcionario;
+                break;
+            }
+        }
+
+        if (encontrado == null) {
+            throw new IllegalArgumentException("Funcionário não encontrado!");
+        }
+        if (encontrado.getLogin().equalsIgnoreCase("ADMIN")) {
+            throw new IllegalArgumentException("O funcionário ADMIN não pode ser excluído!");
+        }
+        if (encontrado.equals(logado)) {
+            throw new IllegalArgumentException("Você não pode excluir o próprio usuário!");
+        }
+
+        return encontrado;
+    }
+
+    public void removerFuncionario(Funcionario funcionario) {
+        funcionarios.remove(funcionario);
+    }
+
+    /**
+     * troca a senha do funcionário logado. Pede a senha atual para que
+     * ninguém troque a senha de outra pessoa usando um computador já logado.
+     */
+    public void alterarSenha(Funcionario logado, String senhaAtual, String novaSenha) {
+
+        String atual = Validacao.textoObrigatorio(senhaAtual);
+        String nova = Validacao.textoObrigatorio(novaSenha);
+
+        if (!logado.autenticar(logado.getLogin(), atual)) {
+            throw new IllegalArgumentException("Senha atual incorreta!");
+        }
+        if (nova.equals(atual)) {
+            throw new IllegalArgumentException("A nova senha deve ser diferente da atual!");
+        }
+
+        logado.setSenha(nova);
+    }
+
+    // ===================================================================
+    // MENU DE CONSOLE
+    // ===================================================================
+
     /**
      * pede login e senha e retorna o funcionário que entrou,
      * ou null se o login ou a senha estiverem errados
@@ -33,22 +127,17 @@ public class Equipe implements Serializable {
         String login = Leitura.lerTextoObrigatorio("Login: ");
         String senha = Leitura.lerTextoObrigatorio("Senha: ");
 
-        for (Funcionario funcionario : funcionarios) {
-            if (funcionario.autenticar(login, senha)) {
-                System.out.println("\nBem-vindo(a), " + funcionario.getLogin() + "!");
-                return funcionario;
-            }
-        }
+        Funcionario funcionario = autenticar(login, senha);
 
-        System.out.println("\nLogin ou senha incorretos!");
-        return null;
+        if (funcionario == null) {
+            System.out.println("\nLogin ou senha incorretos!");
+        } else {
+            System.out.println("\nBem-vindo(a), " + funcionario.getLogin() + "!");
+        }
+        return funcionario;
     }
 
-    /**
-     * mostra os funcionários e exclui o escolhido pelo login.
-     * O ADMIN e o próprio funcionário que está logado não podem ser excluídos,
-     * para que sempre exista alguém capaz de entrar no sistema.
-     */
+    // mostra os funcionários e exclui o escolhido pelo login, após confirmação
     public void excluirFuncionario(Funcionario logado) {
 
         System.out.println("\n--- Excluir Funcionário ---");
@@ -59,27 +148,11 @@ public class Equipe implements Serializable {
 
         String login = Leitura.lerTextoObrigatorio("\nLogin do funcionário a excluir: ");
 
-        Funcionario encontrado = null;
-
-        for (Funcionario funcionario : funcionarios) {
-            if (funcionario.getLogin().equalsIgnoreCase(login)) {
-                encontrado = funcionario;
-                break;
-            }
-        }
-
-        if (encontrado == null) {
-            System.out.println("\nFuncionário não encontrado!");
-            return;
-        }
-
-        if (encontrado.getLogin().equalsIgnoreCase("ADMIN")) {
-            System.out.println("\nO funcionário ADMIN não pode ser excluído!");
-            return;
-        }
-
-        if (encontrado.equals(logado)) {
-            System.out.println("\nVocê não pode excluir o próprio usuário!");
+        Funcionario encontrado;
+        try {
+            encontrado = buscarParaExcluir(login, logado);
+        } catch (IllegalArgumentException e) {
+            System.out.println("\n" + e.getMessage());
             return;
         }
 
@@ -91,8 +164,30 @@ public class Equipe implements Serializable {
             return;
         }
 
-        funcionarios.remove(encontrado);
+        removerFuncionario(encontrado);
         System.out.println("\nFuncionário excluído com sucesso!");
+    }
+
+    // pede a senha atual e a nova (duas vezes) e troca a senha do logado
+    public void alterarMinhaSenha(Funcionario logado) {
+
+        System.out.println("\n--- Alterar Minha Senha ---");
+
+        String atual = Leitura.lerTextoObrigatorio("Senha atual: ");
+        String nova = Leitura.lerTextoObrigatorio("Nova senha: ");
+        String confirmacao = Leitura.lerTextoObrigatorio("Repita a nova senha: ");
+
+        if (!nova.equals(confirmacao)) {
+            System.out.println("\nAs senhas não conferem!");
+            return;
+        }
+
+        try {
+            alterarSenha(logado, atual, nova);
+            System.out.println("\nSenha alterada com sucesso!");
+        } catch (IllegalArgumentException e) {
+            System.out.println("\n" + e.getMessage());
+        }
     }
 
     // cadastra um novo funcionário, recusando logins que já existem
@@ -103,17 +198,13 @@ public class Equipe implements Serializable {
         String login = Leitura.lerTextoObrigatorio("Login do novo funcionário: ");
         String senha = Leitura.lerTextoObrigatorio("Senha do novo funcionário: ");
 
-        Funcionario novoFuncionario = new Funcionario(login, senha);
-
-        if (funcionarios.contains(novoFuncionario)) {
-            System.out.println("\nJá existe um funcionário com esse login!");
-            return;
+        try {
+            Funcionario novoFuncionario = adicionarFuncionario(login, senha);
+            System.out.println("\nFuncionário cadastrado com sucesso!");
+            System.out.println(novoFuncionario);
+        } catch (IllegalArgumentException e) {
+            System.out.println("\n" + e.getMessage());
         }
-
-        funcionarios.add(novoFuncionario);
-
-        System.out.println("\nFuncionário cadastrado com sucesso!");
-        System.out.println(novoFuncionario);
     }
 
     // monta o texto do arquivo funcionarios.txt com o login e a senha de cada um

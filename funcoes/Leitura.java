@@ -1,15 +1,13 @@
 package funcoes;
 
-import java.time.format.ResolverStyle;
 import java.util.Scanner;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 
 /**
  * Lê os dados digitados no teclado e testa cada entrada.
  * Se o usuário digitar algo inválido, a pergunta é repetida
- * e o programa não quebra.
+ * e o programa não quebra. As regras de validação ficam na classe
+ * Validacao, que também é usada pelo servidor web.
  */
 
 public class Leitura {
@@ -45,48 +43,39 @@ public class Leitura {
         while (true) {
             System.out.print(mensagem);
 
-            String texto = lerLinha().trim();
-
-            if (!texto.isEmpty()) {
-                return texto;
+            try {
+                return Validacao.textoObrigatorio(lerLinha());
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
             }
-
-            System.out.println("Este campo não pode ficar vazio!");
         }
     }
 
-    // FORMATAÇÃO DATA
-
+    // FORMATAÇÃO DATA (dd/MM/aaaa; datas inexistentes como 31/02 são recusadas)
     public static LocalDate lerData(String mensagem) {
-
-        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/uuuu")
-                .withResolverStyle(ResolverStyle.STRICT);
 
         while (true) {
             System.out.print(mensagem);
 
             try {
-                return LocalDate.parse(lerLinha().trim(), formato);
-
-            } catch (DateTimeParseException e) {
-                System.out.println("Data inválida! Use o formato dd/MM/aaaa (ex: 25/12/2030).");
+                return Validacao.data(lerLinha(), Validacao.FORMATO_BR);
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
             }
         }
     }
 
-    // FORMATAÇÃO CPF
+    // FORMATAÇÃO CPF (com ou sem pontos e traço; devolve só os 11 números)
     public static String lerCPF(String mensagem) {
 
         while (true) {
             System.out.print(mensagem);
 
-            String cpf = lerLinha().replaceAll("[^0-9]", "");
-
-            if (cpf.matches("\\d{11}")) {
-                return cpf;
+            try {
+                return Validacao.cpf(lerLinha());
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
             }
-
-            System.out.println("CPF inválido! Digite os 11 números do CPF.");
         }
     }
 
@@ -97,46 +86,23 @@ public class Leitura {
             System.out.print(mensagem);
 
             try {
-                int numero = Integer.parseInt(lerLinha().trim());
-
-                if (numero >= minimo) {
-                    return numero;
-                }
-
-                System.out.println("Número abaixo do mínimo permitido!");
-
-            } catch (NumberFormatException e) {
-                System.out.println("Digite um número inteiro válido!");
+                return Validacao.inteiro(lerLinha(), minimo);
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
             }
         }
     }
 
-    /**
-     * CONFERIR VALOR DO QUARTO. Aceita só valores em dinheiro como 150, 150,5
-     * ou 150,50: até 7 dígitos antes da vírgula (máximo R$ 9.999.999,99) e até
-     * 2 casas decimais. O Double.parseDouble sozinho aceitaria textos como
-     * "Infinity", "NaN", "1e5", "10d" ou números com centenas de dígitos,
-     * por isso o formato é conferido antes da conversão.
-     */
+    // CONFERIR VALOR DO QUARTO (formato conferido na classe Validacao)
     public static double lerDouble(String mensagem, double minimo) {
 
         while (true) {
             System.out.print(mensagem);
 
-            String texto = lerLinha().trim();
-
-            if (!texto.matches("\\d{1,7}([.,]\\d{1,2})?")) {
-                System.out.println("Digite um valor válido! (ex: 150 ou 150,50 - "
-                        + "até 7 dígitos e 2 casas decimais)");
-                continue;
-            }
-
-            double numero = Double.parseDouble(texto.replace(",", "."));
-
-            if (numero < minimo) {
-                System.out.println("Valor abaixo do mínimo permitido!");
-            } else {
-                return numero;
+            try {
+                return Validacao.dinheiro(lerLinha(), minimo);
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
             }
         }
     }

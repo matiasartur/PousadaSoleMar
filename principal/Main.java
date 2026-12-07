@@ -85,6 +85,7 @@ public class Main {
             System.out.println("3 - Consultar quarto");
             System.out.println("4 - Cadastrar funcionário");
             System.out.println("5 - Excluir funcionário");
+            System.out.println("6 - Alterar minha senha");
             System.out.println("9 - Voltar");
             System.out.println("0 - Sair");
 
@@ -112,6 +113,10 @@ public class Main {
                     break;
                 case 5:
                     equipe.excluirFuncionario(logado);
+                    Arquivo.salvarEquipe(equipe);
+                    break;
+                case 6:
+                    equipe.alterarMinhaSenha(logado);
                     Arquivo.salvarEquipe(equipe);
                     break;
                 case 9:
