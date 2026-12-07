@@ -212,9 +212,11 @@ As classes salvas em arquivo possuem um `serialVersionUID` fixo. Assim, alteraç
 
 ## Diagrama de classes
 
-O diagrama de classes apresenta a estrutura do projeto, suas classes, atributos, métodos e relacionamentos, incluindo a herança entre `Quarto` e `QuartoLuxo`.
+O diagrama de classes apresenta a estrutura do projeto, suas classes, atributos, métodos e relacionamentos, incluindo a herança entre `Quarto` e `QuartoLuxo`, a classe `Validacao` (usada pelo console e pelo site) e as classes do pacote `web` (`ServidorWeb`, suas classes internas e `Json`).
 
-![Diagrama de Classes](diagrama_de_classes.png)
+📐 **[Abrir o diagrama de classes em tamanho real](diagrama_de_classes.png)**
+
+[![Diagrama de Classes](diagrama_de_classes.png)](diagrama_de_classes.png)
 
 ## Gerenciamento do projeto
 
