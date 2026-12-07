@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b3b4a">
+    <title>Pousada do Sol e Mar</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23ff9a4d'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topo" id="topo">
+    <div class="topo-conteudo">
+        <a class="marca" href="#" data-ir="quartos">
+            <span class="marca-sol" aria-hidden="true"></span>
+            <span class="marca-texto">Sol <em>&amp;</em> Mar</span>
+        </a>
+        <nav class="menu" aria-label="Menu principal">
+            <span class="menu-indicador" aria-hidden="true"></span>
+            <button type="button" class="aba ativa" data-ir="quartos">Quartos</button>
+            <button type="button" class="aba" data-ir="cancelar">Minha reserva</button>
+            <button type="button" class="aba" data-ir="funcionario">Equipe</button>
+        </nav>
+    </div>
+</header>
+
+<main>
+
+    <!-- ===================== CLIENTE: QUARTOS E RESERVA ===================== -->
+    <section id="tela-quartos" class="tela">
+
+        <div class="hero">
+            <div class="hero-ceu" aria-hidden="true">
+                <span class="hero-sol"></span>
+            </div>
+
+            <div class="hero-conteudo">
+                <span class="selo-hero aparecer" style="--i:0">Pousada do Sol e Mar</span>
+                <h1 class="aparecer" style="--i:1">Seu refúgio entre<br>o <span class="grad-sol">sol</span> e o <span class="grad-mar">mar</span>.</h1>
+                <p class="aparecer" style="--i:2">Escolha o quarto, veja as datas livres e reserve em menos de um minuto.</p>
+                <div class="hero-acoes aparecer" style="--i:3">
+                    <a href="#quartos" class="botao brilho" id="ver-quartos">Ver quartos</a>
+                    <button type="button" class="botao vidro" data-ir="cancelar">Já tenho reserva</button>
+                </div>
+                <ul class="hero-fatos aparecer" style="--i:4">
+                    <li><strong id="total-quartos">–</strong> quartos</li>
+                    <li><strong>14h</strong> check-in</li>
+                    <li><strong>48h</strong> para cancelar sem taxa</li>
+                </ul>
+            </div>
+
+            <svg class="ondas" viewBox="0 0 2880 160" preserveAspectRatio="none" aria-hidden="true">
+                <path class="onda onda-1" d="M0 90 C 240 40 480 40 720 90 S 1200 140 1440 90 S 1920 40 2160 90 S 2640 140 2880 90 V160 H0 Z"/>
+                <path class="onda onda-2" d="M0 110 C 240 70 480 70 720 110 S 1200 150 1440 110 S 1920 70 2160 110 S 2640 150 2880 110 V160 H0 Z"/>
+                <path class="onda onda-3" d="M0 130 C 240 105 480 105 720 130 S 1200 155 1440 130 S 1920 105 2160 130 S 2640 155 2880 130 V160 H0 Z"/>
+            </svg>
+        </div>
+
+        <div class="container layout-reserva" id="quartos">
+            <div>
+                <div class="titulo-secao">
+                    <h2>Nossos quartos</h2>
+                    <div class="filtro-tipo" role="group" aria-label="Filtrar por tipo">
+                        <button type="button" class="chip ativo" data-tipo="">Todos</button>
+                        <button type="button" class="chip" data-tipo="Comum">Comum</button>
+                        <button type="button" class="chip" data-tipo="Luxo">Luxo</button>
+                    </div>
+                </div>
+                <div id="lista-quartos" class="grade-quartos"></div>
+            </div>
+
+            <aside class="cartao painel-reserva" id="painel-reserva">
+                <ol class="etapas" aria-label="Etapas da reserva">
+                    <li class="ativa"><span>1</span>Dados</li>
+                    <li><span>2</span>Confirmar</li>
+                    <li><span>3</span>Pronto</li>
+                </ol>
+                <div class="barra-progresso"><span id="progresso-reserva"></span></div>
+
+                <!-- passo 1: dados da reserva -->
+                <form id="form-reserva" class="passo" novalidate>
+                    <h2>Fazer reserva</h2>
+                    <label class="campo">
+                        <span>CPF</span>
+                        <input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required data-cpf>
+                    </label>
+                    <label class="campo">
+                        <span>Quarto</span>
+                        <select name="quarto" id="select-quarto" required></select>
+                    </label>
+                    <div class="duas-colunas">
+                        <label class="campo">
+                            <span>Entrada</span>
+                            <input type="date" name="entrada" required data-hoje>
+                        </label>
+                        <label class="campo">
+                            <span>Saída</span>
+                            <input type="date" name="saida" required data-hoje>
+                        </label>
+                    </div>
+                    <div class="estimativa" id="estimativa" hidden></div>
+                    <p class="mensagem" role="alert"></p>
+                    <button type="submit" class="botao largo">Ver valor</button>
+                </form>
+
+                <!-- passo 2: confirmação -->
+                <div id="confirmar-reserva" class="passo" hidden>
+                    <h2>Confirme sua reserva</h2>
+                    <dl class="resumo" id="resumo-reserva"></dl>
+                    <p class="aviso" id="aviso-reserva"></p>
+                    <p class="mensagem" role="alert"></p>
+                    <div class="acoes">
+                        <button type="button" class="botao secundario" id="voltar-reserva">Voltar</button>
+                        <button type="button" class="botao" id="botao-confirmar-reserva">Confirmar</button>
+                    </div>
+                </div>
+
+                <!-- passo 3: sucesso -->
+                <div id="reserva-feita" class="passo sucesso" hidden>
+                    <svg class="check" viewBox="0 0 52 52" aria-hidden="true">
+                        <circle cx="26" cy="26" r="24"/>
+                        <path d="M15 27 l7 7 l15 -15"/>
+                    </svg>
+                    <h2>Reserva confirmada!</h2>
+                    <p class="discreto">Guarde o código. Ele e o seu CPF são necessários para cancelar.</p>
+                    <button type="button" class="codigo" id="codigo-reserva" title="Clique para copiar"></button>
+                    <dl class="resumo" id="resumo-reserva-feita"></dl>
+                    <button type="button" class="botao largo" id="nova-reserva">Fazer outra reserva</button>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <!-- ===================== CLIENTE: CANCELAR ===================== -->
+    <section id="tela-cancelar" class="tela" hidden>
+        <div class="container centro">
+            <div class="cartao estreito">
+                <div class="icone-topo" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM10 14l4 4M14 14l-4 4"/></svg>
+                </div>
+
+                <form id="form-cancelar" class="passo" novalidate>
+                    <h1>Cancelar reserva</h1>
+                    <p class="discreto">Informe o código de 6 dígitos e o CPF usado na reserva.</p>
+                    <label class="campo">
+                        <span>Código da reserva</span>
+                        <input name="codigo" class="entrada-codigo" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" required>
+                    </label>
+                    <label class="campo">
+                        <span>CPF</span>
+                        <input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required data-cpf>
+                    </label>
+                    <p class="mensagem" role="alert"></p>
+                    <button type="submit" class="botao largo">Continuar</button>
+                </form>
+
+                <div id="confirmar-cancelamento" class="passo" hidden>
+                    <h1>Confirmar cancelamento</h1>
+                    <dl class="resumo" id="resumo-cancelamento"></dl>
+                    <p class="aviso" id="aviso-cancelamento"></p>
+                    <p class="mensagem" role="alert"></p>
+                    <div class="acoes">
+                        <button type="button" class="botao secundario" id="manter-reserva">Manter reserva</button>
+                        <button type="button" class="botao perigo" id="botao-confirmar-cancelamento">Cancelar reserva</button>
+                    </div>
+                </div>
+
+                <div id="cancelamento-feito" class="passo sucesso" hidden>
+                    <svg class="check" viewBox="0 0 52 52" aria-hidden="true">
+                        <circle cx="26" cy="26" r="24"/>
+                        <path d="M15 27 l7 7 l15 -15"/>
+                    </svg>
+                    <h1>Reserva cancelada</h1>
+                    <p id="texto-cancelamento-feito" class="discreto"></p>
+                    <button type="button" class="botao largo" id="novo-cancelamento">Voltar</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== FUNCIONÁRIO ===================== -->
+    <section id="tela-funcionario" class="tela" hidden>
+
+        <div class="container centro" id="area-login">
+            <div class="cartao estreito">
+                <div class="icone-topo" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                </div>
+                <form id="form-login" class="passo" novalidate>
+                    <h1>Área da equipe</h1>
+                    <p class="discreto">Acesso restrito a funcionários da pousada.</p>
+                    <label class="campo">
+                        <span>Login</span>
+                        <input name="login" autocomplete="username" required>
+                    </label>
+                    <label class="campo">
+                        <span>Senha</span>
+                        <input type="password" name="senha" autocomplete="current-password" required>
+                    </label>
+                    <p class="mensagem" role="alert"></p>
+                    <button type="submit" class="botao largo">Entrar</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="container" id="area-funcionario" hidden>
+            <div class="barra-funcionario aparecer">
+                <div class="saudacao">
+                    <span class="avatar" id="avatar-funcionario"></span>
+                    <div>
+                        <small>Bem-vindo(a) de volta</small>
+                        <strong id="nome-funcionario"></strong>
+                    </div>
+                </div>
+                <div class="sub-abas">
+                    <span class="sub-indicador" aria-hidden="true"></span>
+                    <button type="button" class="sub-aba ativa" data-sub="adm-quartos">Quartos e reservas</button>
+                    <button type="button" class="sub-aba" data-sub="adm-funcionarios">Funcionários</button>
+                    <button type="button" class="sub-aba" data-sub="adm-senha">Minha senha</button>
+                </div>
+                <button type="button" class="botao secundario pequeno" id="sair">Sair</button>
+            </div>
+
+            <div class="indicadores">
+                <div class="indicador aparecer" style="--i:0">
+                    <small>Quartos</small>
+                    <strong data-contar="quartos">0</strong>
+                </div>
+                <div class="indicador aparecer" style="--i:1">
+                    <small>Hóspedes hoje</small>
+                    <strong data-contar="hoje">0</strong>
+                </div>
+                <div class="indicador aparecer" style="--i:2">
+                    <small>Reservas futuras</small>
+                    <strong data-contar="futuras">0</strong>
+                </div>
+                <div class="indicador destaque-sol aparecer" style="--i:3">
+                    <small>Receita prevista</small>
+                    <strong data-contar="receita" data-moeda>R$ 0,00</strong>
+                </div>
+            </div>
+
+            <!-- quartos -->
+            <div id="adm-quartos" class="sub-tela layout-adm">
+                <div>
+                    <div class="titulo-secao">
+                        <h2>Quartos cadastrados</h2>
+                        <label class="busca">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                            <input type="search" id="filtro-quartos" placeholder="Número, código ou CPF" aria-label="Filtrar quartos">
+                        </label>
+                    </div>
+                    <div id="adm-lista-quartos"></div>
+                </div>
+
+                <aside class="cartao painel-lateral">
+                    <form id="form-quarto" novalidate>
+                        <h2>Novo quarto</h2>
+                        <div class="seletor-tipo" role="radiogroup" aria-label="Tipo do quarto">
+                            <label><input type="radio" name="luxo" value="false" checked><span>Comum</span></label>
+                            <label><input type="radio" name="luxo" value="true"><span>Luxo</span></label>
+                        </div>
+                        <div class="duas-colunas">
+                            <label class="campo">
+                                <span>Número</span>
+                                <input type="number" name="numero" min="1" required>
+                            </label>
+                            <label class="campo">
+                                <span>Capacidade</span>
+                                <input type="number" name="capacidade" min="1" required>
+                            </label>
+                        </div>
+                        <label class="campo">
+                            <span>Valor da diária (R$)</span>
+                            <input name="valorDiaria" inputmode="decimal" placeholder="150,00" required>
+                        </label>
+                        <div class="recolhivel" id="campo-jacuzzi">
+                            <div>
+                                <label class="campo">
+                                    <span>Capacidade da jacuzzi (pessoas)</span>
+                                    <input type="number" name="capacidadeJacuzzi" min="1">
+                                </label>
+                            </div>
+                        </div>
+                        <p class="mensagem" role="alert"></p>
+                        <button type="submit" class="botao largo">Cadastrar quarto</button>
+                    </form>
+                </aside>
+            </div>
+
+            <!-- funcionários -->
+            <div id="adm-funcionarios" class="sub-tela layout-adm" hidden>
+                <div>
+                    <div class="titulo-secao">
+                        <h2>Funcionários</h2>
+                    </div>
+                    <ul id="lista-funcionarios" class="lista-funcionarios"></ul>
+                </div>
+
+                <aside class="cartao painel-lateral">
+                    <form id="form-funcionario" novalidate>
+                        <h2>Novo funcionário</h2>
+                        <label class="campo">
+                            <span>Login</span>
+                            <input name="login" autocomplete="off" required>
+                        </label>
+                        <label class="campo">
+                            <span>Senha</span>
+                            <input type="password" name="senha" autocomplete="new-password" required>
+                        </label>
+                        <p class="mensagem" role="alert"></p>
+                        <button type="submit" class="botao largo">Cadastrar funcionário</button>
+                    </form>
+                </aside>
+            </div>
+
+            <!-- minha senha -->
+            <div id="adm-senha" class="sub-tela" hidden>
+                <div class="cartao estreito">
+                    <div class="icone-topo" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M17 6l3 3M15 8l2 2"/></svg>
+                    </div>
+                    <form id="form-senha" novalidate>
+                        <h2>Alterar minha senha</h2>
+                        <p class="discreto">Depois da troca, outros navegadores conectados com o seu login precisarão entrar de novo.</p>
+                        <label class="campo">
+                            <span>Senha atual</span>
+                            <input type="password" name="senhaAtual" autocomplete="current-password" required>
+                        </label>
+                        <label class="campo">
+                            <span>Nova senha</span>
+                            <input type="password" name="novaSenha" id="nova-senha" autocomplete="new-password" required>
+                        </label>
+                        <div class="forca" id="forca-senha" aria-live="polite">
+                            <div class="forca-barra"><span></span></div>
+                            <small></small>
+                        </div>
+                        <label class="campo">
+                            <span>Repita a nova senha</span>
+                            <input type="password" name="confirmacao" autocomplete="new-password" required>
+                        </label>
+                        <p class="mensagem" role="alert"></p>
+                        <button type="submit" class="botao largo">Alterar senha</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="rodape">
+    <span class="marca-sol pequeno" aria-hidden="true"></span>
+    Pousada do Sol e Mar · Projeto acadêmico de Linguagem de Programação II, FAESA
+</footer>
+
+<div class="avisos" id="avisos" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
