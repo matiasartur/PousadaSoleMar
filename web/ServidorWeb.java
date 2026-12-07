@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Servidor web da Pousada do Sol e Mar. Substitui o menu de console por um
+ * Servidor web da Pousada Sol e Mar. Substitui o menu de console por um
  * site: entrega as páginas da pasta "frontend" e responde às ações do site
  * (listar quartos, reservar, cancelar, login, cadastros) em JSON.
  *
@@ -77,7 +77,7 @@ public class ServidorWeb {
             return;
         }
 
-        Hotel hotel = Arquivo.carregarHotel("Pousada do Sol e Mar");
+        Hotel hotel = Arquivo.carregarHotel("Pousada Sol e Mar");
         Equipe equipe = Arquivo.carregarEquipe();
         Arquivo.salvarHotel(hotel);
         Arquivo.salvarEquipe(equipe);
@@ -89,7 +89,7 @@ public class ServidorWeb {
         http.createContext("/", servidor::atender);
         http.start();
 
-        System.out.println("Pousada do Sol e Mar no ar: http://localhost:" + porta);
+        System.out.println("Pousada Sol e Mar no ar: http://localhost:" + porta);
         System.out.println("Pressione Ctrl+C para encerrar.");
     }
 

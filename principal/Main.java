@@ -23,7 +23,7 @@ public class Main {
 
         System.out.println(hoje.format(formatoData));
 
-        Hotel hotel = Arquivo.carregarHotel("Pousada do Sol e Mar");
+        Hotel hotel = Arquivo.carregarHotel("Pousada Sol e Mar");
         Equipe equipe = Arquivo.carregarEquipe();
 
         // grava os arquivos logo ao abrir, para quartos.txt e funcionarios.txt
@@ -37,7 +37,7 @@ public class Main {
 
             System.out.println();
             System.out.println("=========================");
-            System.out.println("|  POUSADA DO SOL E MAR  |");
+            System.out.println("|   POUSADA SOL E MAR   |");
             System.out.println("=========================");
             System.out.println("\nVocê é:");
             System.out.println("1 - Funcionário");
@@ -188,6 +188,6 @@ public class Main {
 
     @Override
     public String toString() {
-        return "Main: menu principal do sistema da Pousada do Sol e Mar";
+        return "Main: menu principal do sistema da Pousada Sol e Mar";
     }
 }

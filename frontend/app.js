@@ -1,5 +1,5 @@
 // =====================================================================
-// Pousada do Sol e Mar: lógica do site
+// Pousada Sol e Mar: lógica do site
 // Conversa com o servidor Java (web/ServidorWeb.java) pelos endereços /api/...
 // =====================================================================
 

@@ -1,4 +1,4 @@
-# Sistema de Reservas – Pousada do Sol e Mar
+# Sistema de Reservas – Pousada Sol e Mar
 
 Projeto de conclusão da disciplina **Linguagem de Programação II (LPII)**.
 

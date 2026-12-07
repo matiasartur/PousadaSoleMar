@@ -171,7 +171,7 @@ public class Hotel implements Serializable {
         Quarto quarto = reserva.getQuarto();
 
         Arquivo.salvar("========================================\n" +
-                "       POUSADA DO SOL E MAR\n" +
+                "       POUSADA SOL E MAR\n" +
                 "          REGISTRO DE RESERVA\n" +
                 "========================================\n\n" +
                 "CPF do cliente: " + reserva.getCpfCliente() + "\n" +
@@ -210,7 +210,7 @@ public class Hotel implements Serializable {
         reservas.remove(reserva);
 
         Arquivo.salvar("========================================\n" +
-                "       POUSADA DO SOL E MAR\n" +
+                "       POUSADA SOL E MAR\n" +
                 "        CANCELAMENTO DE RESERVA\n" +
                 "========================================\n\n" +
                 "CPF do cliente: " + reserva.getCpfCliente() + "\n" +
@@ -455,7 +455,7 @@ public class Hotel implements Serializable {
         StringBuilder texto = new StringBuilder();
 
         texto.append("========================================\n")
-                .append("       POUSADA DO SOL E MAR\n")
+                .append("       POUSADA SOL E MAR\n")
                 .append("         QUARTOS CADASTRADOS\n")
                 .append("========================================\n")
                 .append("Atualizado em: ")

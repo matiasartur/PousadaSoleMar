@@ -213,7 +213,7 @@ public class Equipe implements Serializable {
         StringBuilder texto = new StringBuilder();
 
         texto.append("========================================\n")
-                .append("       POUSADA DO SOL E MAR\n")
+                .append("       POUSADA SOL E MAR\n")
                 .append("            FUNCIONÁRIOS\n")
                 .append("========================================\n")
                 .append("Total de funcionários: ").append(funcionarios.size()).append("\n\n");

@@ -1,5 +1,5 @@
 // =====================================================================
-// Pousada do Sol e Mar: MODO DEMONSTRAÇÃO
+// Pousada Sol e Mar: MODO DEMONSTRAÇÃO
 //
 // Usado quando o site está sem o servidor Java (por exemplo no GitHub
 // Pages). Responde aos mesmos endereços /api/... que o ServidorWeb,
