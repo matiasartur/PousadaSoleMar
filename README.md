@@ -2,6 +2,8 @@
 
 Projeto de conclusão da disciplina **Linguagem de Programação II (LPII)**.
 
+🌐 **[Abrir o site (demonstração online)](https://matiasartur.github.io/PousadaSoleMar/)**. Login da equipe: **ADMIN** / **123**.
+
 Aplicação desenvolvida em Java e baseada nos princípios da **Programação Orientada a Objetos (POO)**. O sistema auxilia uma pousada no gerenciamento de quartos, reservas e funcionários, com áreas separadas para **funcionários** (acesso com login e senha) e **clientes**.
 
 O sistema pode ser usado de duas formas, com as mesmas regras e os mesmos dados:
@@ -118,7 +120,11 @@ PousadaSoleMar/
 ├── frontend/
 │   ├── index.html                 # Páginas do site (cliente e funcionário)
 │   ├── style.css                  # Visual do site
-│   └── app.js                     # Lógica do site (chama a API do servidor)
+│   ├── app.js                     # Lógica do site (chama a API do servidor)
+│   └── demo.js                    # Modo demonstração: mesma API, com os dados no navegador
+│
+├── .github/workflows/
+│   └── pages.yml                  # Publica a pasta frontend no GitHub Pages
 │
 ├── diagrama_de_classes.png        # Diagrama de classes
 └── README.md
@@ -170,6 +176,16 @@ E abra **http://localhost:8080** no navegador. Para usar outra porta: `java -cp 
 O servidor só aceita conexões do próprio computador (`localhost`). Ele usa apenas o `HttpServer` que já vem no JDK, sem bibliotecas externas.
 
 > Não execute o console e o site ao mesmo tempo: cada um carrega os dados ao iniciar e grava por cima do outro.
+
+### Modo demonstração (GitHub Pages)
+
+O site também está publicado no **[GitHub Pages](https://matiasartur.github.io/PousadaSoleMar/)**. Como o GitHub Pages não executa Java, o site entra automaticamente em **modo demonstração** quando não encontra o servidor (no Pages, no Live Server ou ao abrir o `index.html` direto):
+
+- O arquivo `frontend/demo.js` responde aos mesmos endereços da API e segue as mesmas regras do Java: 6 quartos padrão, datas e conflitos, taxa de cancelamento de 48h, login da equipe, troca de senha etc.
+- Os dados ficam no `localStorage` do navegador. Cada visitante tem seus próprios dados, e nada é enviado para servidor nenhum.
+- Uma faixa no rodapé avisa que é uma demonstração e tem o botão **Restaurar dados**, que volta ao estado inicial.
+
+A publicação é automática: o workflow `.github/workflows/pages.yml` envia a pasta `frontend` para o Pages a cada push no `main` que altere o site. Com o servidor Java rodando (`http://localhost:8080`), o modo demonstração não é usado.
 
 ### Como funciona
 
